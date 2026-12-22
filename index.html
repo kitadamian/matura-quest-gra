@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Matura Quest – gra edukacyjna | Damian Kita</title>
+  <style>
+    :root {
+      --bg: #f8f9fc;
+      --surface: #ffffff;
+      --text: #1a1a2e;
+      --text-secondary: #4a4a6a;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --success: #10b981;
+      --danger: #ef4444;
+      --border: #e2e8f0;
+      --shadow: 0 4px 20px rgba(0,0,0,0.08);
+      --radius: 16px;
+      --card-bg: #ffffff;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --text: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --primary: #818cf8;
+      --primary-hover: #6366f1;
+      --success: #34d399;
+      --danger: #f87171;
+      --border: #334155;
+      --shadow: 0 4px 20px rgba(0,0,0,0.4);
+      --card-bg: #1e293b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.3s, color 0.3s;
+      line-height: 1.5;
+    }
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1rem;
+      flex: 1;
+    }
+    /* Nagłówek */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--primary), #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header-controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: all 0.2s;
+      box-shadow: var(--shadow);
+    }
+    .icon-btn:hover { background: var(--primary); color: #fff; }
+    .icon-btn.active { background: var(--primary); color: #fff; }
+
+    /* Ekrany */
+    .screen { display: none; animation: fadeIn 0.3s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Karty */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 1.25rem;
+    }
+    h2 { font-size: 1.4rem; margin-bottom: 0.75rem; }
+    h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+    p { color: var(--text-secondary); margin-bottom: 0.75rem; }
+
+    /* Przyciski */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.9rem 1.8rem;
+      border-radius: 12px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn:hover { background: var(--primary-hover); transform: translateY(-2px); }
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+    }
+    .btn-outline:hover { background: var(--primary); color: #fff; }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 0.5rem 1rem; font-size: 0.9rem; }
+
+    /* Menu główne */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .menu-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: var(--shadow);
+    }
+    .menu-card:hover { transform: translateY(-4px); border-color: var(--primary); }
+    .menu-card .emoji { font-size: 2.5rem; display: block; margin-bottom: 0.5rem; }
+    .menu-card h3 { margin-bottom: 0.25rem; }
+    .menu-card p { font-size: 0.9rem; margin-bottom: 0; }
+
+    /* Quiz */
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+    .question-text { font-size: 1.2rem; font-weight: 600; margin-bottom: 1.25rem; color: var(--text); }
+    .options { display: flex; flex-direction: column; gap: 0.75rem; }
+    .option {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+      font-size: 1rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .option:hover:not(.disabled) { border-color: var(--primary); background: var(--surface); }
+    .option.correct { border-color: var(--success); background: rgba(16,185,129,0.1); }
+    .option.wrong { border-color: var(--danger); background: rgba(239,68,68,0.1); }
+    .option.disabled { cursor: default; opacity: 0.8; }
+    .feedback {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 12px;
+      background: var(--bg);
+      border-left: 4px solid var(--primary);
+      font-size: 0.95rem;
+    }
+    .feedback.success { border-left-color: var(--success); }
+    .feedback.error { border-left-color: var(--danger); }
+    .feedback a { color: var(--primary); font-weight: 600; text-decoration: underline; }
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+    }
+    .score-badge {
+      background: var(--primary);
+      color: #fff;
+      padding: 0.4rem 1rem;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    /* Strefa wiedzy */
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .link-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .link-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .link-card .source { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--primary); font-weight: 700; }
+    .link-card .title { font-weight: 600; }
+    .link-card .desc { font-size: 0.85rem; color: var(--text-secondary); }
+
+    /* Ciekawostki */
+    .fact-box {
+      background: linear-gradient(135deg, var(--primary), #a855f7);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .fact-box .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; }
+    .fact-box .content { font-size: 1.1rem; font-weight: 500; margin: 0.5rem 0; }
+    .fact-box .source-link { color: #fff; font-size: 0.85rem; text-decoration: underline; opacity: 0.9; }
+
+    /* Stopka */
+    footer {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+    footer a { color: var(--primary); font-weight: 600; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* Responsywność */
+    @media (max-width: 600px) {
+      .container { padding: 0.75rem; }
+      .card { padding: 1rem; }
+      .logo { font-size: 1.2rem; }
+      .btn { padding: 0.75rem 1.2rem; font-size: 0.95rem; }
+      .question-text { font-size: 1.05rem; }
+      .option { padding: 0.8rem 1rem; font-size: 0.95rem; }
+      .header-controls .icon-btn { width: 38px; height: 38px; font-size: 1rem; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .links-grid { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 601px) and (max-width: 900px) {
+      .menu-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    /* Ukrywanie tekstu na małych ekranach */
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">📚 Matura Quest</div>
+      <div class="header-controls">
+        <button class="icon-btn" id="musicToggle" title="Muzyka w tle" aria-label="Włącz/wyłącz muzykę">🔇</button>
+        <button class="icon-btn" id="themeToggle" title="Tryb ciemny/jasny" aria-label="Przełącz tryb ciemny">🌙</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- EKRAN STARTOWY -->
+      <section id="screen-home" class="screen active">
+        <div class="card">
+          <h2>Witaj w Matura Quest! 🎓</h2>
+          <p>Gra edukacyjno-rozrywkowa przygotowująca do egzaminu maturalnego zgodnie z wytycznymi CKE (Formuła 2023, lata 2026–2028). Sprawdź wiedzę, odkryj ciekawostki i skorzystaj z oficjalnych materiałów.</p>
+          <div class="menu-grid">
+            <div class="menu-card" onclick="startQuiz()">
+              <span class="emoji">🧠</span>
+              <h3>Quiz maturalny</h3>
+              <p>Pytania z języka polskiego, matematyki i ciekawostek</p>
+            </div>
+            <div class="menu-card" onclick="showScreen('screen-knowledge')">
+              <span class="emoji">📖</span>
+              <h3>Strefa wiedzy</h3>
+              <p>Oficjalne materiały, kursy, fora i grupy</p>
+            </div>
+            <div class="menu-card" onclick="showRandomFact()">
+              <span class="emoji">✨</span>
+              <h3>Ciekawostka dnia</h3>
+              <p>Nauka, język, matura – zaskakujące fakty</p>
+            </div>
+          </div>
+        </div>
+        <div id="factDisplay"></div>
+      </section>
+
+      <!-- EKRAN QUIZU -->
+      <section id="screen-quiz" class="screen">
+        <div class="card">
+          <div class="quiz-header">
+            <h2>Quiz maturalny</h2>
+            <span class="score-badge" id="scoreBadge">Wynik: 0</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <div id="questionContainer"></div>
+        </div>
+        <button class="btn btn-outline btn-block" onclick="showScreen('screen-home')">← Wróć do menu</button>
+      </section>
+
+      <!-- EKRAN STREFY WIEDZY -->
+      <section id="screen-knowledge" class="screen">
+        <div class="card">
+          <h2>📖 Strefa wiedzy – oficjalne materiały i społeczności</h2>
+          <p>Wybierz źródło. Wszystkie linki prowadzą do zweryfikowanych stron instytucji, fundacji i społeczności.</p>
+          <div class="links-grid" id="linksGrid"></div>
+        </div>
+        <button class="btn btn-outline btn-block" onclick="showScreen('screen-home')">← Wróć do menu</button>
+      </section>
+    </main>
+
+    <footer>
+      <p>Autor gry: <a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener">Damian Kita</a></p>
+      <p style="font-size:0.8rem;">Gra ma charakter edukacyjny. Oficjalne informacje zawsze sprawdzaj na <a href="https://cke.gov.pl" target="_blank" rel="noopener">cke.gov.pl</a>.</p>
+    </footer>
+  </div>
+
+  <script>
+    // ==================== DANE ====================
+    const questions = [
+      {
+        category: "Język polski",
+        question: "Która z poniższych lektur jest obowiązkowa na maturze 2026 (zakres podstawowy)?",
+        options: ["„Rok 1984” George'a Orwella", "„Wiedźmin” Andrzeja Sapkowskiego", "„Harry Potter” J.K. Rowling", "„Igrzyska śmierci” Suzanne Collins"],
+        correct: 0,
+        explanation: "Zgodnie z listą lektur obowiązkowych CKE (lata 2025–2028) „Rok 1984” George'a Orwella znajduje się na liście lektur obowiązkowych w zakresie podstawowym.",
+        source: "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/komunikaty/2025_2026/JĘZYK POLSKI_Zadania jawne na 2026 r._2027 r. i 2028 r. _KOMUNIKAT.pdf"
+      },
+      {
+        category: "Matematyka",
+        question: "Wartość wyrażenia (5x – 3)² – (3x + 1)² jest równa:",
+        options: ["16x² – 36x + 8", "16x² – 24x + 10", "16x² – 36x + 10", "16x² – 24x + 8"],
+        correct: 0,
+        explanation: "Po rozwinięciu: (25x² – 30x + 9) – (9x² + 6x + 1) = 16x² – 36x + 8.",
+        source: "https://cke.gov.pl/egzamin-maturalny/egzamin-w-nowej-formule/informatory/"
+      },
+      {
+        category: "Ciekawostka naukowa",
+        question: "Dlaczego jabłko spada na ziemię?",
+        options: ["Działa na nie siła grawitacji", "Jabłko jest za ciężkie", "Powietrze je wypycha", "Ziemia je przyciąga magnetycznie"],
+        correct: 0,
+        explanation: "Na każde ciało działa siła ciężkości związana z grawitacją – siła, z jaką Ziemia przyciąga wszystko, co znajduje się na niej lub w jej pobliżu.",
+        source: "https://zpe.gov.pl/"
+      },
+      {
+        category: "Język polski",
+        question: "Czym jest oksymoron?",
+        options: ["Figurą retoryczną zestawiającą wyrazy o przeciwstawnym znaczeniu", "Rodzajem rymu", "Środkiem stylistycznym polegającym na powtórzeniu", "Gatunkiem literackim"],
+        correct: 0,
+        explanation: "Oksymoron (epitet sprzeczny) to figura retoryczna, która polega na zestawieniu ze sobą wyrazów o przeciwstawnym znaczeniu, np. „ciepłe lody”.",
+        source: "https://cke.gov.pl/"
+      },
+      {
+        category: "Matematyka",
+        question: "Klient wpłacił do banku na lokatę dwuletnią. Po każdym okresie oszczędzania bank dolicza odsetki od bieżącego kapitału. To przykład:",
+        options: ["Procentu składanego", "Procentu prostego", "Inflacji", "Amortyzacji"],
+        correct: 0,
+        explanation: "Doliczanie odsetek do kapitału i naliczanie kolejnych odsetek od powiększonej kwoty to procent składany.",
+        source: "https://cke.gov.pl/egzamin-maturalny/egzamin-maturalny-w-formule-2023/materialy-dodatkowe/"
+      },
+      {
+        category: "Ciekawostka językowa",
+        question: "Jak piszemy „pół-Polka” zgodnie z nowymi zasadami ortografii?",
+        options: ["pół-Polka (z łącznikiem)", "półpolka (łącznie)", "pół Polka (rozłącznie)", "Pół-Polka (wielką literą)"],
+        correct: 0,
+        explanation: "Zgodnie z reformą ortografii nazwy z przedrostkiem „pół-” piszemy z łącznikiem, gdy drugi człon jest nazwą własną: pół-Polka, pół-Francuzka.",
+        source: "https://sjp.pwn.pl/"
+      }
+    ];
+
+    const links = [
+      { source: "CKE", title: "Centralna Komisja Egzaminacyjna", desc: "Informatory, arkusze, komunikaty", url: "https://cke.gov.pl/" },
+      { source: "CKE", title: "Informatory maturalne", desc: "Wymagania egzaminacyjne 2026/2027", url: "https://cke.gov.pl/egzamin-maturalny/egzamin-w-nowej-formule/informatory/" },
+      { source: "CKE", title: "Materiały dodatkowe", desc: "Arkusze diagnostyczne, próbne", url: "https://cke.gov.pl/egzamin-maturalny/egzamin-maturalny-w-formule-2023/materialy-dodatkowe/" },
+      { source: "CKE", title: "Lista jawnych zadań (język polski)", desc: "Zadania ustne 2026–2028", url: "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/komunikaty/2025_2026/JĘZYK POLSKI_Zadania jawne na 2026 r._2027 r. i 2028 r. _KOMUNIKAT.pdf" },
+      { source: "MEN", title: "Ministerstwo Edukacji Narodowej", desc: "Podstawa programowa, komunikaty", url: "https://www.gov.pl/web/edukacja" },
+      { source: "Khan Academy", title: "Khan Academy po polsku", desc: "Darmowe lekcje i ćwiczenia", url: "https://pl.khanacademy.org/" },
+      { source: "Wolne Lektury", title: "Wolne Lektury", desc: "Lektury szkolne w domenie publicznej", url: "https://wolnelektury.pl/" },
+      { source: "Discord", title: "MATURY & E8 2027", desc: "Największa społeczność maturzystów", url: "https://discord.com/servers/matury-and-e8-2027-or-matura-e8-egzamin-1494707685424369664" },
+      { source: "Forum", title: "Matematyka Szkolna – forum", desc: "Dyskusje i pomoc z matematyki", url: "https://matematykaszkolna.pl/forum/" },
+      { source: "Fundacja", title: "Fundacja One Day", desc: "Bezpłatne kursy do matury", url: "https://www.oneday.com.pl/" },
+      { source: "Uczelnia", title: "Kurs Matura – Uniwersytet SWPS", desc: "Bezpłatne spotkania online", url: "https://www.swps.pl/" }
+    ];
+
+    const facts = [
+      { text: "W 2026 roku lista jawnych zadań na ustną maturę z języka polskiego obejmuje 76 tematów opartych na lekturach obowiązkowych.", source: "CKE, komunikat z 30 sierpnia 2024 r.", url: "https://cke.gov.pl/" },
+      { text: "Na maturze z matematyki w 2026 r. pojawiło się zadanie z prawdopodobieństwa, w którym losowano liczby z ośmiu-elementowego zbioru.", source: "CKE, próbny egzamin maturalny – marzec 2026", url: "https://cke.gov.pl/egzamin-maturalny/egzamin-maturalny-w-formule-2023/materialy-dodatkowe/probny-egzamin-maturalny-marzec-2026" },
+      { text: "Ruchy Browna to chaotyczne ruchy drobnych cząstek zawieszonych w cieczy lub gazie – ich wyjaśnienie potwierdziło istnienie atomów.", source: "ZPE, materiały edukacyjne", url: "https://zpe.gov.pl/" },
+      { text: "Reforma ortografii przewiduje, że nazwy typu „pół-Polka” piszemy z łącznikiem, a wyrażenia „aby, żeby, gdyby” – łącznie.", source: "PWN, poradnia językowa", url: "https://sjp.pwn.pl/" },
+      { text: "W roku szkolnym 2026/2027 egzamin maturalny jest przeprowadzany w Formule 2023 oraz Formule 2015 dla absolwentów starszych typów szkół.", source: "CKE, informacja o organizacji egzaminu", url: "https://bip.cke.gov.pl/" }
+    ];
+
+    // ==================== STAN ====================
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answered = false;
+    let musicPlaying = false;
+    let audioCtx = null;
+    let musicInterval = null;
+
+    // ==================== NAWIGACJA ====================
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function startQuiz() {
+      currentQuestionIndex = 0;
+      score = 0;
+      answered = false;
+      document.getElementById('scoreBadge').textContent = 'Wynik: 0';
+      showScreen('screen-quiz');
+      renderQuestion();
+    }
+
+    // ==================== QUIZ ====================
+    function renderQuestion() {
+      const q = questions[currentQuestionIndex];
+      const container = document.getElementById('questionContainer');
+      const progress = ((currentQuestionIndex) / questions.length) * 100;
+      document.getElementById('progressFill').style.width = progress + '%';
+      answered = false;
+
+      let html = `<div class="question-text">${q.category}: ${q.question}</div><div class="options">`;
+      q.options.forEach((opt, idx) => {
+        html += `<button class="option" data-index="${idx}" onclick="selectOption(${idx})">${String.fromCharCode(65 + idx)}. ${opt}</button>`;
+      });
+      html += `</div><div id="feedbackArea"></div>`;
+      container.innerHTML = html;
+    }
+
+    function selectOption(idx) {
+      if (answered) return;
+      answered = true;
+      const q = questions[currentQuestionIndex];
+      const options = document.querySelectorAll('.option');
+      options.forEach(o => o.classList.add('disabled'));
+
+      const selected = options[idx];
+      const feedbackArea = document.getElementById('feedbackArea');
+
+      if (idx === q.correct) {
+        selected.classList.add('correct');
+        score++;
+        playCorrect();
+        feedbackArea.innerHTML = `<div class="feedback success"><strong>✅ Poprawnie!</strong><br>${q.explanation}<br><a href="${q.source}" target="_blank" rel="noopener">📎 Źródło</a></div>`;
+      } else {
+        selected.classList.add('wrong');
+        options[q.correct].classList.add('correct');
+        playWrong();
+        feedbackArea.innerHTML = `<div class="feedback error"><strong>❌ Niestety, błędna odpowiedź.</strong><br>Poprawna odpowiedź: <strong>${String.fromCharCode(65 + q.correct)}. ${q.options[q.correct]}</strong><br>${q.explanation}<br><a href="${q.source}" target="_blank" rel="noopener">📎 Źródło</a></div>`;
+      }
+
+      document.getElementById('scoreBadge').textContent = `Wynik: ${score}`;
+      document.getElementById('progressFill').style.width = ((currentQuestionIndex + 1) / questions.length) * 100 + '%';
+
+      // Przycisk dalej
+      const footer = document.createElement('div');
+      footer.className = 'quiz-footer';
+      if (currentQuestionIndex < questions.length - 1) {
+        footer.innerHTML = `<button class="btn btn-sm" onclick="nextQuestion()">Następne pytanie →</button>`;
+      } else {
+        footer.innerHTML = `<button class="btn btn-sm" onclick="finishQuiz()">Zakończ quiz 🎉</button>`;
+      }
+      feedbackArea.appendChild(footer);
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      renderQuestion();
+    }
+
+    function finishQuiz() {
+      const container = document.getElementById('questionContainer');
+      const percent = Math.round((score / questions.length) * 100);
+      let message = '';
+      if (percent >= 80) message = 'Świetnie! Jesteś gotowy na maturę! 🎓';
+      else if (percent >= 50) message = 'Dobry wynik, ale warto powtórzyć materiał. 📚';
+      else message = 'Nie poddawaj się – skorzystaj ze strefy wiedzy i spróbuj ponownie! 💪';
+
+      container.innerHTML = `
+        <div style="text-align:center; padding: 1rem;">
+          <h2>🎉 Quiz zakończony!</h2>
+          <p style="font-size:1.5rem; font-weight:700; color:var(--primary);">${score} / ${questions.length} (${percent}%)</p>
+          <p>${message}</p>
+          <button class="btn" onclick="startQuiz()">Zagraj ponownie</button>
+          <button class="btn btn-outline" onclick="showScreen('screen-home')" style="margin-left:0.5rem;">Menu</button>
+        </div>
+      `;
+      document.getElementById('progressFill').style.width = '100%';
+    }
+
+    // ==================== CIEKAWOSTKI ====================
+    function showRandomFact() {
+      const fact = facts[Math.floor(Math.random() * facts.length)];
+      const display = document.getElementById('factDisplay');
+      display.innerHTML = `
+        <div class="fact-box">
+          <div class="label">✨ Ciekawostka</div>
+          <div class="content">${fact.text}</div>
+          <a class="source-link" href="${fact.url}" target="_blank" rel="noopener">Źródło: ${fact.source}</a>
+        </div>
+      `;
+      showScreen('screen-home');
+    }
+
+    // ==================== STREFA WIEDZY ====================
+    function renderLinks() {
+      const grid = document.getElementById('linksGrid');
+      grid.innerHTML = links.map(l => `
+        <a class="link-card" href="${l.url}" target="_blank" rel="noopener">
+          <span class="source">${l.source}</span>
+          <span class="title">${l.title}</span>
+          <span class="desc">${l.desc}</span>
+        </a>
+      `).join('');
+    }
+
+    // ==================== AUDIO ====================
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.15) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.value = volume;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playCorrect() {
+      initAudio();
+      playTone(880, 0.15, 'sine', 0.2);
+      setTimeout(() => playTone(1100, 0.2, 'sine', 0.2), 120);
+    }
+
+    function playWrong() {
+      initAudio();
+      playTone(200, 0.3, 'sawtooth', 0.15);
+    }
+
+    function startMusic() {
+      initAudio();
+      if (musicPlaying) return;
+      musicPlaying = true;
+      document.getElementById('musicToggle').textContent = '🔊';
+      document.getElementById('musicToggle').classList.add('active');
+
+      // Prosty ambient: akord C-dur powtarzany
+      const notes = [261.63, 329.63, 392.00]; // C4, E4, G4
+      let step = 0;
+      musicInterval = setInterval(() => {
+        if (!musicPlaying) return;
+        const freq = notes[step % notes.length];
+        playTone(freq, 1.5, 'sine', 0.06);
+        step++;
+      }, 1800);
+    }
+
+    function stopMusic() {
+      musicPlaying = false;
+      document.getElementById('musicToggle').textContent = '🔇';
+      document.getElementById('musicToggle').classList.remove('active');
+      if (musicInterval) {
+        clearInterval(musicInterval);
+        musicInterval = null;
+      }
+    }
+
+    // ==================== MOTYW ====================
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      document.getElementById('themeToggle').textContent = next === 'dark' ? '☀️' : '🌙';
+    }
+
+    // ==================== INICJALIZACJA ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderLinks();
+
+      document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+      document.getElementById('musicToggle').addEventListener('click', () => {
+        if (musicPlaying) stopMusic();
+        else startMusic();
+      });
+
+      // Domyślny motyw z preferencji systemowych
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeToggle').textContent = '☀️';
+      }
+    });
+  </script>
+</body>
+</html>
